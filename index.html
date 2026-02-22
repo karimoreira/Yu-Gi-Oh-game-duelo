@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yu-Gi-Oh! Duelo das Sombras</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  
+</style>
+</head>
+<body>
+
+<section id="screen-intro" class="screen active">
+  <div class="eye-of-ra">
+    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="eyeGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#f0d080"/>
+          <stop offset="100%" stop-color="#8b6914"/>
+        </radialGradient>
+      </defs>
+      <polygon points="60,5 115,60 60,115 5,60" fill="none" stroke="url(#eyeGrad)" stroke-width="2" opacity="0.6"/>
+      <polygon points="60,20 100,60 60,100 20,60" fill="none" stroke="url(#eyeGrad)" stroke-width="1.5" opacity="0.4"/>
+      <ellipse cx="60" cy="60" rx="22" ry="14" fill="none" stroke="url(#eyeGrad)" stroke-width="2"/>
+      <circle cx="60" cy="60" r="8" fill="url(#eyeGrad)" opacity="0.8"/>
+      <circle cx="60" cy="60" r="4" fill="#1a0a00"/>
+      <line x1="60" y1="5" x2="60" y2="20" stroke="url(#eyeGrad)" stroke-width="1.5" opacity="0.7"/>
+      <line x1="60" y1="100" x2="60" y2="115" stroke="url(#eyeGrad)" stroke-width="1.5" opacity="0.7"/>
+      <line x1="5" y1="60" x2="20" y2="60" stroke="url(#eyeGrad)" stroke-width="1.5" opacity="0.7"/>
+      <line x1="100" y1="60" x2="115" y2="60" stroke="url(#eyeGrad)" stroke-width="1.5" opacity="0.7"/>
+    </svg>
+  </div>
+  <h1 class="intro-logo">Yu-Gi-Oh!<br>Duelo das Sombras</h1>
+  <p class="intro-subtitle">Prepare-se para duelar</p>
+  <div id="intro-loading" style="margin-bottom:1.5rem;">
+    <div class="loading-spinner"></div>
+    <p style="margin-top:0.5rem; font-size:0.7rem; color:var(--text-dim); letter-spacing:0.2em;">CARREGANDO CARTAS...</p>
+  </div>
+  <button id="btn-start" class="btn-primary" style="display:none;" onclick="Game.start()">✦ INICIAR DUELO ✦</button>
+  <p style="margin-top: 1.5rem; font-size: 1.1rem; color: var(--text-dim); max-width: 600px; line-height:1.6; letter-spacing:0.05em; font-weight: bold;">
+    Jogo de turnos • Invoque monstros • Ataque o oponente • Reduza os Pontos de Vida para zero para vencer
+  </p>
+</section>
+
+<section id="screen-game" class="screen">
+  <div class="hud">
+    <div class="hud-player">
+      <span class="player-name">⚔ VOCÊ</span>
+      <div class="lp-bar-container">
+        <div class="lp-label">LIFE POINTS</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="lp-bar" style="flex:1"><div id="player-lp-bar" class="lp-fill" style="width:100%"></div></div>
+          <span id="player-lp" class="lp-value">8000</span>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <div class="turn-indicator" id="turn-display">TURNO 1 — SUA VEZ</div>
+      <div class="phase-badges" id="phase-badges" style="margin-top:4px;justify-content:center">
+        <div class="phase-badge current" data-phase="draw">COMPRAR</div>
+        <div class="phase-badge" data-phase="main">PRINCIPAL</div>
+        <div class="phase-badge" data-phase="battle">BATALHA</div>
+        <div class="phase-badge" data-phase="end">FIM</div>
+      </div>
+    </div>
+    <div class="hud-player" style="flex-direction:row-reverse">
+      <span class="player-name">🤖 INIMIGO</span>
+      <div class="lp-bar-container">
+        <div class="lp-label" style="text-align:right">LIFE POINTS</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span id="enemy-lp" class="lp-value">8000</span>
+          <div class="lp-bar" style="flex:1"><div id="enemy-lp-bar" class="lp-fill" style="width:100%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="battlefield">
+
+    <div class="field-rows">
+      <span class="row-label">Inimigo</span>
+      <div class="field-columns">
+        <div class="field-row" id="enemy-spell-row">
+
+        </div>
+        <div class="field-row" id="enemy-monster-row">
+
+        </div>
+      </div>
+      <div class="deck-display">
+        <div class="deck-stack" id="enemy-deck-display"></div>
+        <div class="deck-count-label">DECK: <span id="enemy-deck-count">20</span></div>
+      </div>
+    </div>
+
+    <div class="zone-divider">
+      <div class="divider-line"></div>
+      <span class="divider-text">✦ CAMPO DE BATALHA ✦</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="field-rows">
+      <span class="row-label">Você</span>
+      <div class="field-columns">
+        <div class="field-row" id="player-monster-row">
+
+        </div>
+        <div class="field-row" id="player-spell-row">
+
+        </div>
+      </div>
+      <div class="deck-display">
+        <div class="deck-stack" id="player-deck-display"></div>
+        <div class="deck-count-label">DECK: <span id="player-deck-count">20</span></div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="hand-area">
+    <div class="hand-label">✦ SUA MÃO</div>
+    <div class="hand-cards" id="player-hand"></div>
+  </div>
+
+
+  <div class="action-panel">
+    <button class="btn-action summon" id="btn-summon" disabled onclick="Game.summonSelected()">Invocar</button>
+    <button class="btn-action activate" id="btn-activate" disabled onclick="Game.activateSelected()">Ativar</button>
+    <button class="btn-action attack" id="btn-attack" disabled onclick="Game.enterAttackMode()">Atacar</button>
+    <button class="btn-action end-turn" onclick="Game.endTurn()">Fim do Turno →</button>
+    <div class="log-area" id="game-log">Bem-vindo ao campo de batalha!</div>
+  </div>
+</section>
+
+<div class="result-overlay" id="result-overlay">
+  <div class="result-card-box">
+    <div class="result-title" id="result-title">VITÓRIA!</div>
+    <div class="result-sub" id="result-sub">DUELO ENCERRADO</div>
+    <button class="btn-primary" onclick="Game.restart()">✦ NOVO DUELO ✦</button>
+  </div>
+</div>
+
+<script>
+
+</script>
+</body>
+  <script src="game.js"></script>
+</html>
+
+
